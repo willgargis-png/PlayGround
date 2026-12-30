@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Channel Surfer</title>
+  <style>
+    :root { --ink:#f4edff; --yellow:#ffdd62; --pink:#ff5fb5; --cyan:#61e7ff; --purple:#8c72ff; }
+    * { box-sizing:border-box; }
+    html,body { width:100%; height:100%; margin:0; overflow:hidden; }
+    body { font-family:"Trebuchet MS",Arial,sans-serif; color:var(--ink); background:#09091b; }
+    body:before { content:""; position:fixed; inset:0; background:radial-gradient(circle at 50% 20%,#3d255e 0,#17142e 42%,#09091b 78%); }
+    .shell { position:relative; z-index:1; height:100%; display:grid; grid-template-columns:minmax(0,1fr) 210px; grid-template-rows:minmax(0,1fr) 58px; gap:14px; padding:18px; }
+    .stage { min-height:0; display:grid; grid-template-columns:64px minmax(0,1fr); grid-template-rows:minmax(0,1fr) 74px; gap:10px; }
+    .tv-wrap { grid-column:2; grid-row:1; min-height:0; position:relative; border:12px solid #171326; border-radius:28px; background:#05050b; box-shadow:0 18px 0 #080711,0 24px 40px #0009,inset 0 0 0 3px #3b3453; }
+    .tv-wrap:before { content:""; position:absolute; inset:-5px; border:2px solid #71638b55; border-radius:19px; pointer-events:none; }
+    #screen { position:absolute; inset:0; border-radius:14px; overflow:hidden; background:#17172d; }
+    #screen:after { content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg,#0001 0 2px,#fff0 2px 4px); mix-blend-mode:overlay; opacity:.5; }
+    .scene { position:absolute; inset:0; overflow:hidden; }
+    .scene.animate { animation:crt .16s steps(2) infinite; }
+    @keyframes crt { 50% { filter:brightness(.94) contrast(1.05); } }
+    .controls { grid-column:1; grid-row:1; display:flex; flex-direction:column; align-items:center; gap:8px; padding-top:8px; }
+    .knob { width:48px; height:48px; border:5px solid #28223b; border-radius:50%; background:linear-gradient(135deg,#b4a8c8,#554966); box-shadow:0 5px 0 #080710, inset 3px 3px 5px #fff7; cursor:pointer; position:relative; transition:transform .15s; }
+    .knob:active { transform:translateY(3px); box-shadow:0 2px 0 #080710; }
+    .knob:after { content:""; position:absolute; width:5px; height:13px; border-radius:4px; background:#fff4d6; left:17px; top:4px; transform-origin:2px 17px; }
+    .knob.up:after { transform:rotate(-35deg); } .knob.down:after { transform:rotate(35deg); }
+    .speaker { width:50px; height:120px; margin-top:8px; border-radius:8px; background:repeating-linear-gradient(90deg,#171424 0 5px,#2e2940 5px 7px); border:2px solid #3a344b; }
+    .brand { writing-mode:vertical-rl; margin-top:auto; font-size:11px; letter-spacing:3px; color:#aaa0bd; }
+    .epg { grid-column:2; grid-row:2; height:74px; border:1px solid #534a70; background:#100f20cc; border-radius:12px; display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:14px; padding:10px 16px; }
+    .channel-pill { height:50px; min-width:72px; border-radius:8px; display:grid; place-items:center; background:var(--pink); color:#171020; font-weight:900; font-size:22px; box-shadow:inset 0 -5px #b52f7c; }
+    .program { min-width:0; } .program h2 { margin:0 0 4px; font-size:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .program p { margin:0; color:#bbb1d1; font-size:13px; }
+    .time { font-family:monospace; color:var(--yellow); font-size:14px; }
+    .side { min-height:0; border:1px solid #4b4265; background:#111020cc; border-radius:16px; padding:12px; display:flex; flex-direction:column; }
+    .side h3 { margin:2px 4px 10px; font-size:13px; text-transform:uppercase; letter-spacing:2px; color:#9185ac; }
+    .channels { display:flex; flex-direction:column; gap:7px; }
+    button.channel { min-height:48px; border:1px solid #514761; border-radius:9px; background:#1b192c; color:#ddd5ec; text-align:left; padding:8px 10px; display:flex; align-items:center; gap:9px; cursor:pointer; font:inherit; transition:.12s; }
+    button.channel:hover { border-color:#9c86c5; transform:translateX(-3px); } button.channel.active { background:#302849; border-color:var(--yellow); box-shadow:inset 4px 0 var(--yellow); }
+    .num { width:28px; height:28px; border-radius:6px; display:grid; place-items:center; background:#403850; font-weight:900; color:white; }.active .num { background:var(--yellow); color:#20162d; }
+    .chname { font-size:13px; font-weight:bold; }.tiny { display:block; color:#9187a4; font-size:10px; margin-top:2px; }
+    .bottom { grid-column:1/3; grid-row:2; display:flex; align-items:center; justify-content:center; gap:10px; }
+    .bar { height:58px; min-width:min(720px,80vw); border:1px solid #4b4265; background:#12111fdd; border-radius:12px; display:flex; align-items:center; justify-content:space-between; padding:8px 12px; }
+    .info { color:#8f85a3; font-size:12px; }.info b { color:var(--cyan); }.bar button { border:0; height:38px; border-radius:8px; padding:0 14px; background:#302941; color:white; font-weight:bold; cursor:pointer; }.bar button:hover { background:#493a65; }
+    /* channel art */
+    .news { background:linear-gradient(#1a5b84 0 12%,#d7c7ac 12% 75%,#6d9b83 75%); }.news:before { content:""; position:absolute; left:8%; bottom:17%; width:84%; height:34%; background:linear-gradient(90deg,#38404b 0 30%,#bcd1d4 30% 66%,#38404b 66%); clip-path:polygon(0 35%,20% 35%,20% 0,42% 0,42% 35%,63% 35%,63% 8%,84% 8%,84% 35%,100% 35%,100% 100%,0 100%); }
+    .news-card { position:absolute; left:4%; right:4%; bottom:5%; height:19%; background:#e9e4da; color:#1b2540; border-left:12px solid #ff4a73; padding:2.5% 3%; font-weight:bold; font-size:clamp(12px,2vw,28px); }.ticker { position:absolute; top:7%; left:0; width:100%; background:#ef3f65; color:white; padding:.5% 2%; font-size:clamp(9px,1.2vw,15px); letter-spacing:2px; }
+    .cartoon { background:linear-gradient(155deg,#61d2ef,#b4efff); }.cartoon:before { content:""; position:absolute; width:34%; aspect-ratio:1; right:8%; top:13%; border-radius:50%; background:#ff8f60; border:clamp(3px,.4vw,8px) solid #453070; box-shadow:-12vw 9vw 0 -4vw #ffb44d,-7vw -2vw 0 -5vw #fff; }.cartoon:after { content:""; position:absolute; width:55%; height:18%; left:-5%; bottom:18%; background:#79c85b; border-radius:50%; box-shadow:0 3vw 0 #4e9c42; transform:rotate(-5deg); }.cartoon-title { position:absolute; z-index:2; left:5%; top:17%; font:900 clamp(20px,5vw,70px)/.85 Impact,sans-serif; color:#fff16a; text-shadow:4px 4px #e34a75,-2px -2px #443269; transform:rotate(-5deg); }
+    .sports { background:linear-gradient(155deg,#183a6d 0 58%,#d9a43f 58%); }.field { position:absolute; inset:48% 0 0; background:repeating-linear-gradient(90deg,#4f9c58 0 12%,#70b86b 12% 24%); }.sports-player { position:absolute; z-index:2; width:9%; aspect-ratio:.55; left:45%; bottom:12%; background:#f7cb52; border-radius:45% 45% 20% 20%; box-shadow:0 -4vw 0 -2.5vw #7eecff; }.sports-score { position:absolute; right:4%; top:5%; background:#101422; border:2px solid #fff; padding:1% 2%; font:900 clamp(15px,3vw,38px) monospace; }.courtline { position:absolute; width:70%; height:40%; border:clamp(3px,.5vw,7px) solid #fff9; left:15%; bottom:-8%; border-radius:50%; }
+    .nature { background:linear-gradient(#5fc2df 0 48%,#70aa54 48%); }.sun { position:absolute; width:10%; aspect-ratio:1; border-radius:50%; background:#ffe46b; right:12%; top:10%; box-shadow:0 0 30px #ffe46b; }.mountain { position:absolute; left:-8%; right:-8%; bottom:22%; height:48%; background:linear-gradient(135deg,#91b2a0 50%,#507664 50%) 0 0/50% 100%; clip-path:polygon(0 100%,18% 35%,29% 58%,48% 12%,63% 50%,78% 25%,100% 100%); }.nature-animal { position:absolute; z-index:2; left:52%; bottom:11%; width:18%; height:9%; background:#8e5b35; border-radius:50%; }.nature-animal:before { content:""; position:absolute; right:-11%; top:-50%; width:36%; height:80%; background:#7a4c2d; border-radius:50% 60% 30% 40%; }.nature-label { position:absolute; left:4%; bottom:5%; background:#10281cdd; padding:1% 2%; font-weight:bold; border-left:5px solid #f2d56c; }
+    .cooking { background:linear-gradient(135deg,#f1a9b7,#fbe2ba); }.kitchen { position:absolute; left:10%; right:10%; bottom:20%; height:38%; background:#fff7eb; border:clamp(5px,.8vw,12px) solid #d7b38c; }.kitchen:before { content:""; position:absolute; width:38%; height:34%; background:#6c9e91; left:31%; top:-44%; border-radius:50%; }.kitchen:after { content:""; position:absolute; width:100%; height:10%; background:#b98761; bottom:-10%; }.cooking-text { position:absolute; z-index:3; left:5%; top:8%; color:#5e315b; font:900 clamp(20px,4vw,55px) Georgia,serif; transform:rotate(-3deg); }.cooking-badge { position:absolute; right:5%; top:7%; width:11%; aspect-ratio:1; border-radius:50%; background:#7ec3a1; border:4px solid white; display:grid; place-items:center; color:white; font-size:clamp(10px,2vw,24px); }
+    .static { background:#c7c7c7; }.static:after { content:""; position:absolute; inset:-50%; background-image:radial-gradient(#111 1px,transparent 1px),radial-gradient(#eee 1px,transparent 1px); background-size:7px 7px,5px 5px; background-position:0 0,3px 3px; animation:noise .08s steps(2) infinite; }.static-line { position:absolute; z-index:2; left:0; right:0; height:2%; top:20%; background:white; box-shadow:0 25vh #fff8,0 50vh #fff5; }
+    @keyframes noise { to { transform:translate(3%,2%); } }
+    .glitch { animation:glitch .25s steps(2) 3; } @keyframes glitch { 25% { transform:translateX(-4px); filter:hue-rotate(60deg); } 75% { transform:translateX(5px); filter:hue-rotate(-50deg); } }
+    @media(max-width:760px){ .shell{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 58px;padding:8px}.side{display:none}.stage{grid-template-columns:44px 1fr;grid-template-rows:minmax(0,1fr) 64px}.tv-wrap{border-width:8px;border-radius:20px}.knob{width:38px;height:38px}.speaker{width:38px}.brand{display:none}.epg{height:64px;padding:8px}.bottom{grid-column:1}.bar{min-width:100%;}.info{display:none}.channel-pill{height:44px;min-width:58px}.program h2{font-size:15px}.program p{font-size:11px}.controls{gap:5px}.speaker{height:80px} }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <main class="stage">
+    <aside class="controls"><button class="knob up" id="up" aria-label="Channel up"></button><button class="knob down" id="down" aria-label="Channel down"></button><div class="speaker"></div><div class="brand">MONA•VISION</div></aside>
+    <div class="tv-wrap"><div id="screen"><div id="scene" class="scene news animate"><div class="ticker">BREAKING · 24/7</div><div class="news-card">Mayor unveils new giant hat program</div></div></div></div>
+    <div class="epg"><div class="channel-pill" id="pill">01</div><div class="program"><h2 id="title">The Evening Blink</h2><p id="desc">Local news, weather, and suspicious events</p></div><div class="time" id="clock">8:42 PM</div></div>
+  </main>
+  <aside class="side"><h3>Channels</h3><div class="channels" id="channels"></div></aside>
+  <footer class="bottom"><div class="bar"><div class="info">TV GUIDE · <b>ON AIR</b></div><div class="time" id="bottomClock">WED 8:42 PM</div><button id="random">Shuffle ↻</button></div></footer>
+</div>
+<script>
+const channels=[
+ {n:'01',name:'News 1',sub:'The Evening Blink',title:'The Evening Blink',desc:'Local news, weather, and suspicious events',class:'news',html:'<div class="ticker">BREAKING · 24/7</div><div class="news-card">Mayor unveils new giant hat program</div>'},
+ {n:'02',name:'Toon TV',sub:'Captain Noodle',title:'Captain Noodle',desc:'Heroes. Pasta. Possibly both.',class:'cartoon',html:'<div class="cartoon-title">CAPTAIN<br>NOODLE</div>'},
+ {n:'03',name:'Sports+',sub:'Championship Finals',title:'Championship Finals',desc:'The biggest game of the season',class:'sports',html:'<div class="field"></div><div class="courtline"></div><div class="sports-player"></div><div class="sports-score">7 — 5</div>'},
+ {n:'04',name:'Wild Earth',sub:'Planetary Pals',title:'Planetary Pals',desc:'Tonight: a very curious mountain goat',class:'nature',html:'<div class="sun"></div><div class="mountain"></div><div class="nature-animal"></div><div class="nature-label">ALSO: FRIENDLY GOAT!</div>'},
+ {n:'05',name:'Tasty!',sub:'Kitchen Chaos',title:'Kitchen Chaos',desc:'Three chefs, two pans, zero plan',class:'cooking',html:'<div class="kitchen"></div><div class="cooking-text">Kitchen<br>Chaos</div><div class="cooking-badge">LIVE</div>'}
+];
+let current=0;
+const scene=document.getElementById('scene'),screen=document.getElementById('screen');
+function render(){
+  screen.classList.remove('glitch'); void screen.offsetWidth; screen.classList.add('glitch');
+  scene.className='scene '+channels[current].class+' animate'; scene.innerHTML=channels[current].html;
+  document.getElementById('pill').textContent=channels[current].n; document.getElementById('title').textContent=channels[current].title; document.getElementById('desc').textContent=channels[current].desc;
+  [...document.querySelectorAll('.channel')].forEach((b,i)=>b.classList.toggle('active',i===current));
+}
+function change(d){current=(current+d+channels.length)%channels.length;render();}
+channels.forEach((c,i)=>{const b=document.createElement('button');b.className='channel'+(i===0?' active':'');b.innerHTML=`<span class="num">${c.n}</span><span class="chname">${c.name}<span class="tiny">${c.sub}</span></span>`;b.onclick=()=>{current=i;render()};document.getElementById('channels').appendChild(b)});
+document.getElementById('up').onclick=()=>change(1); document.getElementById('down').onclick=()=>change(-1); document.getElementById('random').onclick=()=>{let n;do n=Math.floor(Math.random()*channels.length);while(n===current);current=n;render()};
+window.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight')change(1);if(e.key==='ArrowDown'||e.key==='ArrowLeft')change(-1);if(e.key===' ') {e.preventedDefault?.(); document.getElementById('random').click();}});
+function clock(){const d=new Date(),t=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});document.getElementById('clock').textContent=t;document.getElementById('bottomClock').textContent=d.toLocaleDateString([],{weekday:'short'}).toUpperCase()+' · '+t} clock();setInterval(clock,1000);
+</script>
+</body>
+</html>
