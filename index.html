@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111611">
+  <title>FULL SEND — Ultimate Frisbee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Full Send home"><span class="brand-mark">F<span>+</span></span><span class="brand-name">FULL<span>SEND</span></span></a>
+      <div class="season-tag"><span class="live-dot"></span> PICKUP NIGHT · SEASON 08</div>
+      <div class="top-actions">
+        <button class="icon-btn" id="sound-toggle" aria-label="Turn crowd sound off" title="Crowd sound"><span class="sound-icon">♫</span><span class="sound-state">SOUND ON</span></button>
+        <button class="profile-chip"><span class="profile-avatar">J</span><span>JAMIE</span><span class="chevron">⌄</span></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro-row">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> THE CROWD IS YOURS</div>
+          <h1>MAKE IT <em>FLY.</em></h1>
+          <p class="intro-copy">Find the space. Hit the pass. Send the stands wild.</p>
+        </div>
+        <div class="mode-switch" role="tablist" aria-label="Game mode">
+          <button class="mode-tab active" id="match-tab" role="tab" aria-selected="true"><span class="tab-icon">◉</span> QUICK MATCH</button>
+          <button class="mode-tab" id="sandbox-tab" role="tab" aria-selected="false"><span class="tab-icon">✳</span> SANDBOX</button>
+        </div>
+      </section>
+
+      <section class="game-layout">
+        <div class="game-column">
+          <div class="scorebar">
+            <div class="team-score home-score"><span class="team-badge home-badge">S</span><span class="score-name">SKYHAWKS<small>HOME · ORANGE</small></span><strong id="home-score">0</strong></div>
+            <div class="game-clock"><span class="clock-label" id="clock-label">MATCH</span><strong id="clock">04:00</strong><span class="period">FIRST TO 5</span></div>
+            <div class="team-score away-score"><strong id="away-score">0</strong><span class="score-name">NIGHT OWLS<small>AWAY · BLUE</small></span><span class="team-badge away-badge">N</span></div>
+          </div>
+          <div class="stadium-wrap">
+            <canvas id="game-canvas" width="1000" height="560" aria-label="Ultimate frisbee stadium game"></canvas>
+            <div class="canvas-topline"><span class="live-label"><i></i> LIVE GAME</span><span class="crowd-label"><span>♟</span> <b id="crowd-count">2,408</b> IN THE STANDS</span><span class="weather-label" id="weather-label">☀ 72° &nbsp;·&nbsp; WIND 4 MPH</span></div>
+            <div class="game-toast" id="game-toast" aria-live="polite"><span class="toast-icon">◉</span><span id="toast-text">YOU'RE ON DISC — LET'S GO!</span></div>
+            <div class="cheer-burst" id="cheer-burst" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span><span>✦</span><span>✦</span></div>
+            <button class="fullscreen-btn" id="fullscreen-btn" title="Expand game" aria-label="Expand game">⛶</button>
+            <div class="game-overlay hidden" id="game-overlay"><div class="overlay-card"><span class="overlay-kicker" id="overlay-kicker">GAME ON</span><h2 id="overlay-title">LET'S PLAY.</h2><p id="overlay-copy">Take it to the end zone. Make the stands roar.</p><button class="play-button" id="overlay-action">START MATCH <span>→</span></button></div></div>
+          </div>
+          <div class="field-bottomline"><span><i class="small-pulse"></i> <span id="possession-label">SKYHAWKS POSSESSION</span></span><span class="field-tip" id="field-tip">SPACE PASS <b>·</b> LEAD YOUR TEAMMATE <b>·</b> SCORE IN THE BLUE END ZONE</span></div>
+          <div class="touch-controls" aria-label="Touch controls">
+            <div class="dpad"><button data-dir="up" aria-label="Move up">▲</button><div><button data-dir="left" aria-label="Move left">◀</button><button data-dir="down" aria-label="Move down">▼</button><button data-dir="right" aria-label="Move right">▶</button></div></div>
+            <button class="touch-sprint" id="touch-sprint">SPRINT</button>
+            <button class="touch-pass" id="touch-pass"><span>➤</span> PASS</button>
+          </div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="panel-heading"><div><span class="panel-kicker">YOUR NEXT POINT</span><h2>THE PLAYBOOK</h2></div><span class="playbook-icon">✳</span></div>
+          <div class="play-step"><span class="step-number">01</span><div><strong>GET OPEN</strong><p>Move with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows. Find a lane.</p></div></div>
+          <div class="play-step"><span class="step-number">02</span><div><strong>LEAD THE PASS</strong><p>Aim with your mouse, then hit <kbd>SPACE</kbd> to send it.</p></div></div>
+          <div class="play-step"><span class="step-number">03</span><div><strong>LIGHT UP THE STANDS</strong><p>Catch it in the far end zone. Hear that? That's your crowd.</p></div></div>
+          <div class="panel-divider"></div>
+          <div class="team-momentum"><div class="momentum-title"><span>TEAM MOMENTUM</span><span id="momentum-value">READY</span></div><div class="momentum-meter"><i id="momentum-meter"></i><i></i><i></i><i></i><i></i></div><div class="momentum-note"><span class="sparkle">✦</span> Every point brings the whole stadium to life.</div></div>
+          <div class="panel-divider settings-divider"></div>
+          <div class="field-settings">
+            <div class="field-settings-title"><span>CHOOSE YOUR FIELD</span><span class="field-icon">⌁</span></div>
+            <div class="field-options" role="group" aria-label="Choose a field">
+              <button class="field-option selected" data-field="park"><span class="field-swatch park-swatch"><i></i></span><span>PARK</span></button>
+              <button class="field-option" data-field="beach"><span class="field-swatch beach-swatch"><i></i></span><span>BEACH</span></button>
+              <button class="field-option" data-field="neon"><span class="field-swatch neon-swatch"><i></i></span><span>NIGHT</span></button>
+            </div>
+          </div>
+          <div class="sandbox-note hidden" id="sandbox-note"><span>✳</span><div><strong>YOUR FIELD, YOUR RULES</strong><small>Sandbox has no clock or defenders. Practice those big plays.</small></div></div>
+          <button class="reset-button" id="reset-button"><span>↻</span> RESET GAME</button>
+        </aside>
+      </section>
+      <footer class="page-footer"><span>FULL SEND <i>×</i> ULTIMATE FRISBEE</span><span>GOOD SPIRIT. BIG PLAYS. LOUD CROWDS.</span><span>EST. ALWAYS</span></footer>
+    </main>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
